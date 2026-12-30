@@ -13,14 +13,24 @@
   // =========================================================================
   // 👇 Firebase Realtime Database 設定貼上區（留空則預設啟用「單機 AI 模擬模式」）
   // =========================================================================
-  const DEFAULT_FIREBASE_CONFIG = {
-    apiKey: '',
-    authDomain: '',
-    databaseURL: '',
-    projectId: '',
-    storageBucket: '',
-    messagingSenderId: '',
-    appId: ''
+  const DEFAULT_FIREBASE_CONFIG = {// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyC-eYS4mbTBPqRBXFW6C-wJAlIBHhqWgGo",
+  authDomain: "floor-battle.firebaseapp.com",
+  databaseURL: "https://floor-battle-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "floor-battle",
+  storageBucket: "floor-battle.firebasestorage.app",
+  messagingSenderId: "28034019177",
+  appId: "1:28034019177:web:cdf93be37cfb60f6a8d7f8"
+};
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
   };
   // =========================================================================
 
