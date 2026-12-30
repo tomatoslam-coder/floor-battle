@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>地板大作戰 Floor Battle｜多人即時踩地板問答派對遊戲</title>
+  <meta name="description" content="純前端多人即時踩地板問答派對遊戲：支援 QR Code 入房、DIY 自助出題、400+ 種紙娃娃公仔、巨無霸物理碰撞與地板塌陷特效！" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Animated Sky Backdrop -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="cloud cloud-4"></div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- =========================================================
+       VIEW 1: HOME / ROLE SELECTION
+       ========================================================= -->
+  <main id="view-home" class="view view-home active">
+    <header class="top-utility-bar">
+      <div id="connection-status-chip" class="status-chip status-demo">
+        <span class="status-dot"></span>
+        <span id="connection-status-text">單機 AI 模擬模式</span>
+      </div>
+      <button id="btn-open-firebase" class="btn btn-sm btn-white" type="button">
+        ⚙️ Firebase 設定
+      </button>
+    </header>
+
+    <section class="home-hero">
+      <div class="hero-stage-preview">
+        <canvas id="home-mascot-canvas" width="520" height="150" aria-label="地板大作戰公仔示範動畫"></canvas>
+      </div>
+      <h1 class="game-title">
+        <span class="title-tile tile-a">地</span>
+        <span class="title-tile tile-b">板</span>
+        <span class="title-tile tile-c">大</span>
+        <span class="title-tile tile-d">作</span>
+        <span class="title-tile tile-a">戰</span>
+      </h1>
+      <p class="hero-subtitle">企錯即跌落街！越高分越大隻、巨無霸撞飛全場的多人即時派對問答</p>
+
+      <div class="role-cards">
+        <button id="btn-choose-host" class="role-card role-host" type="button">
+          <span class="role-icon" aria-hidden="true">📺</span>
+          <span class="role-heading">我要做主持人（開新房）</span>
+          <span class="role-desc">大螢幕投影舞台、生成 4 位房號與 QR Code、內建 DIY 出題與 AI 試玩</span>
+          <span class="role-cta">開啟派對房間 →</span>
+        </button>
+
+        <button id="btn-choose-player" class="role-card role-player" type="button">
+          <span class="role-icon" aria-hidden="true">📱</span>
+          <span class="role-heading">我要做參加者（入房玩）</span>
+          <span class="role-desc">輸入 4 位房號或掃碼即入房、自訂 432 種紙娃娃公仔、手機狂衝 ABCD</span>
+          <span class="role-cta">輸入房號加入 →</span>
+        </button>
+      </div>
+
+      <div class="home-quick-actions">
+        <button id="btn-quick-demo" class="btn btn-gold btn-lg" type="button">
+          🤖 一鍵體驗單機 20 AI 爆笑大混戰
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       VIEW 2: HOST LOBBY & DIY QUESTION MANAGER
+       ========================================================= -->
+  <section id="view-host-lobby" class="view view-host-lobby">
+    <header class="lobby-header">
+      <div class="lobby-brand">
+        <button id="btn-host-back-home" class="btn btn-sm btn-white" type="button">← 返回首頁</button>
+        <h2 class="lobby-title">📺 主持人派對準備室</h2>
+        <span id="host-mode-badge" class="mode-badge">單機模擬模式</span>
+      </div>
+      <div class="lobby-header-actions">
+        <button id="btn-lobby-firebase" class="btn btn-sm btn-white" type="button">⚙️ Firebase</button>
+        <button id="btn-lobby-mute" class="btn btn-sm btn-white" type="button">🔊 音效開</button>
+        <button id="btn-start-game" class="btn btn-host-start btn-lg" type="button">
+          🚀 開始地板大作戰！
+        </button>
+      </div>
+    </header>
+
+    <div class="lobby-grid">
+      <!-- Left Column: Room PIN, QR Code & Players -->
+      <div class="lobby-col lobby-col-room">
+        <div class="toy-card room-join-card">
+          <div class="room-pin-row">
+            <div>
+              <div class="field-label">房間號碼 (ROOM PIN)</div>
+              <div id="host-room-pin" class="room-pin-digits">----</div>
+              <div class="room-url-row">
+                <span id="host-join-url" class="room-url-text">載入中...</span>
+                <button id="btn-copy-join-url" class="btn btn-xs btn-white" type="button">複製連結</button>
+              </div>
+            </div>
+            <div class="qr-box">
+              <canvas id="host-qr-canvas" width="148" height="148" aria-label="加入房間 QR Code"></canvas>
+              <span class="qr-caption">手機掃碼直入</span>
+            </div>
+          </div>
+
+          <div class="game-settings-bar">
+            <label class="setting-pill">
+              <span>📖 閱讀時間</span>
+              <select id="setting-read-sec">
+                <option value="3">3 秒</option>
+                <option value="5" selected>5 秒（標準）</option>
+                <option value="7">7 秒</option>
+              </select>
+            </label>
+            <label class="setting-pill">
+              <span>🏃 衝刺倒數</span>
+              <select id="setting-run-sec">
+                <option value="3">3 秒（極速）</option>
+                <option value="4">4 秒</option>
+                <option value="5" selected>5 秒（標準）</option>
+                <option value="7">7 秒</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="toy-card players-lobby-card">
+          <div class="card-head-row">
+            <h3>👥 已入場玩家 (<span id="lobby-player-count">0</span>)</h3>
+            <div class="ai-controls">
+              <button id="btn-add-ai-5" class="btn btn-xs btn-teal" type="button">+5 AI</button>
+              <button id="btn-add-ai-20" class="btn btn-xs btn-gold" type="button">+20 AI 派對</button>
+              <button id="btn-clear-ai" class="btn btn-xs btn-white" type="button">清除 AI</button>
+            </div>
+          </div>
+          <div id="lobby-player-list" class="lobby-player-list">
+            <div class="empty-hint">等待同事掃碼入房，或按右上角加入 20 個 AI 玩家立即試玩！</div>
+          </div>
+          <div class="solo-test-hint">
+            <span>💡 單機自測提示：</span>
+            <button id="btn-open-player-tab" class="btn btn-xs btn-white" type="button">↗ 新分頁開手機端同玩</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: DIY Question Manager -->
+      <div class="lobby-col lobby-col-questions">
+        <div class="toy-card question-manager-card">
+          <div class="card-head-row">
+            <h3>📝 DIY 自助出題系統 (<span id="question-count-badge">0</span> 題)</h3>
+            <button id="btn-clear-questions" class="btn btn-xs btn-danger-outline" type="button">清空題庫</button>
+          </div>
+
+          <div class="tabs-bar" role="tablist">
+            <button class="tab-btn active" data-tab="tab-deck" role="tab" type="button">📋 題目清單 & 逐題新增</button>
+            <button class="tab-btn" data-tab="tab-bulk" role="tab" type="button">⚡ 批量貼上匯入</button>
+            <button class="tab-btn" data-tab="tab-presets" role="tab" type="button">🎁 內建趣味題庫</button>
+          </div>
+
+          <!-- Tab 1: Deck & Single Form -->
+          <div id="tab-deck" class="tab-panel active">
+            <form id="single-question-form" class="single-q-form">
+              <input type="hidden" id="edit-q-index" value="-1" />
+              <div class="form-row">
+                <input id="input-q-text" type="text" class="toy-input" placeholder="輸入題目，例如：以下哪一種動物天生不會跳？" required />
+              </div>
+              <div class="options-input-grid">
+                <label class="opt-input-wrap opt-a">
+                  <span class="opt-tag">A</span>
+                  <input id="input-opt-a" type="text" class="toy-input" placeholder="選項 A" required />
+                </label>
+                <label class="opt-input-wrap opt-b">
+                  <span class="opt-tag">B</span>
+                  <input id="input-opt-b" type="text" class="toy-input" placeholder="選項 B" required />
+                </label>
+                <label class="opt-input-wrap opt-c">
+                  <span class="opt-tag">C</span>
+                  <input id="input-opt-c" type="text" class="toy-input" placeholder="選項 C" required />
+                </label>
+                <label class="opt-input-wrap opt-d">
+                  <span class="opt-tag">D</span>
+                  <input id="input-opt-d" type="text" class="toy-input" placeholder="選項 D" required />
+                </label>
+              </div>
+              <div class="form-footer-row">
+                <div class="answer-picker">
+                  <span class="field-label-inline">正確答案：</span>
+                  <label class="ans-radio ans-a"><input type="radio" name="correctAns" value="A" checked /><span>A</span></label>
+                  <label class="ans-radio ans-b"><input type="radio" name="correctAns" value="B" /><span>B</span></label>
+                  <label class="ans-radio ans-c"><input type="radio" name="correctAns" value="C" /><span>C</span></label>
+                  <label class="ans-radio ans-d"><input type="radio" name="correctAns" value="D" /><span>D</span></label>
+                </div>
+                <div class="form-btn-group">
+                  <button id="btn-cancel-edit" class="btn btn-xs btn-white hidden" type="button">取消編輯</button>
+                  <button id="btn-submit-q" class="btn btn-sm btn-teal" type="submit">＋ 新增題目</button>
+                </div>
+              </div>
+            </form>
+
+            <div id="question-deck-list" class="question-deck-list"></div>
+          </div>
+
+          <!-- Tab 2: Bulk Paste Import -->
+          <div id="tab-bulk" class="tab-panel">
+            <div class="bulk-toolbar">
+              <p class="bulk-help">直接從 Excel / Google Sheets（Tab 分隔）、Word 或記事本（每行以 <code>|</code> 分隔：<code>題目 | A | B | C | D | 正確答案</code>）貼上即可自動解析！</p>
+              <button id="btn-copy-template" class="btn btn-xs btn-gold" type="button">📋 複製空白格式範本</button>
+            </div>
+            <textarea id="bulk-import-textarea" class="toy-textarea" rows="8" placeholder="貼上題目到此處...&#10;例如：&#10;香港最高山峰是哪一座？ | 太平山 | 大帽山 | 鳳凰山 | 獅子山 | B&#10;以下哪款飲品咖啡因最高？ | 港式奶茶 | 珍珠奶茶 | 檸檬茶 | 忌廉梳打 | A"></textarea>
+            <div class="bulk-actions-row">
+              <span id="bulk-preview-count" class="bulk-preview-count">尚未偵測到有效題目</span>
+              <div class="form-btn-group">
+                <button id="btn-bulk-append" class="btn btn-sm btn-teal" type="button">＋ 追加匯入</button>
+                <button id="btn-bulk-replace" class="btn btn-sm btn-host-start" type="button">取代現有題庫</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Preset Packs -->
+          <div id="tab-presets" class="tab-panel">
+            <p class="bulk-help">零準備即時炒熱氣氛！一鍵載入或追加現成趣味題庫：</p>
+            <div id="preset-packs-grid" class="preset-packs-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 3: HOST LIVE STAGE (BIG SCREEN ARENA)
+       ========================================================= -->
+  <section id="view-host-stage" class="view view-host-stage">
+    <!-- Top HUD: Question & Timer -->
+    <header class="stage-hud-top">
+      <div class="stage-meta-left">
+        <button id="btn-stage-exit" class="btn btn-xs btn-white" type="button" title="返回準備室">🏠 準備室</button>
+        <div class="room-pill-mini" id="btn-stage-qr-toggle" title="顯示房號與 QR Code">
+          房號 <strong id="stage-room-pin">----</strong>
+        </div>
+        <div class="q-progress-pill" id="stage-q-progress">第 1 / 10 題</div>
+      </div>
+
+      <div class="stage-question-center">
+        <div id="stage-phase-banner" class="phase-badge phase-reading">📖 純閱讀時間（地板鎖定）</div>
+        <h2 id="stage-question-text" class="stage-question-text">準備開始遊戲...</h2>
+      </div>
+
+      <div class="stage-controls-right">
+        <div class="timer-orb" id="stage-timer-orb">
+          <span id="stage-timer-value">5</span>
+        </div>
+        <div class="stage-icon-btns">
+          <button id="btn-stage-mute" class="btn btn-xs btn-white" type="button" title="音效開關">🔊</button>
+          <button id="btn-toggle-mini-pad" class="btn btn-xs btn-gold" type="button" title="本機模擬手機控制器">📱 親自參戰</button>
+          <button id="btn-stage-next" class="btn btn-xs btn-teal hidden" type="button">下一題 →</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Option Banner Strip (Always legible from the back of the room) -->
+    <div id="stage-options-strip" class="stage-options-strip">
+      <div class="stage-opt-card opt-a" data-zone="A">
+        <span class="stage-opt-letter">A</span>
+        <span id="stage-opt-text-a" class="stage-opt-text">選項 A</span>
+        <span id="stage-opt-count-a" class="stage-opt-count">0人</span>
+      </div>
+      <div class="stage-opt-card opt-b" data-zone="B">
+        <span class="stage-opt-letter">B</span>
+        <span id="stage-opt-text-b" class="stage-opt-text">選項 B</span>
+        <span id="stage-opt-count-b" class="stage-opt-count">0人</span>
+      </div>
+      <div class="stage-opt-card opt-c" data-zone="C">
+        <span class="stage-opt-letter">C</span>
+        <span id="stage-opt-text-c" class="stage-opt-text">選項 C</span>
+        <span id="stage-opt-count-c" class="stage-opt-count">0人</span>
+      </div>
+      <div class="stage-opt-card opt-d" data-zone="D">
+        <span class="stage-opt-letter">D</span>
+        <span id="stage-opt-text-d" class="stage-opt-text">選項 D</span>
+        <span id="stage-opt-count-d" class="stage-opt-count">0人</span>
+      </div>
+    </div>
+
+    <!-- Main 60fps Canvas Arena -->
+    <div class="stage-arena-wrap">
+      <canvas id="stage-canvas"></canvas>
+
+      <!-- Floating Top-Right Live Leaderboard -->
+      <aside id="stage-leaderboard" class="stage-leaderboard">
+        <div class="lb-title">🏆 即時積分榜</div>
+        <ol id="stage-lb-list" class="lb-list"></ol>
+      </aside>
+
+      <!-- Floating Round Result Callout -->
+      <div id="stage-result-banner" class="stage-result-banner hidden">
+        <div id="stage-result-title" class="result-title">✅ 正確答案：A</div>
+        <div id="stage-result-sub" class="result-sub">12 人過關！冷門加分 +40</div>
+      </div>
+
+      <!-- Optional Solo Demo Floating Mini Phone Pad -->
+      <div id="host-mini-pad" class="host-mini-pad hidden">
+        <div class="mini-pad-header">
+          <span>📱 我的手機控制器</span>
+          <button id="btn-close-mini-pad" class="btn-icon-close" type="button">✕</button>
+        </div>
+        <div class="mini-pad-status" id="mini-pad-status">按鍵盤 A/B/C/D 或點擊走位</div>
+        <div class="mini-pad-grid">
+          <button class="mini-pad-btn opt-a" data-zone="A" type="button">A</button>
+          <button class="mini-pad-btn opt-b" data-zone="B" type="button">B</button>
+          <button class="mini-pad-btn opt-c" data-zone="C" type="button">C</button>
+          <button class="mini-pad-btn opt-d" data-zone="D" type="button">D</button>
+        </div>
+      </div>
+
+      <!-- Final Podium Action Overlay -->
+      <div id="stage-podium-overlay" class="stage-podium-overlay hidden">
+        <div class="podium-header-card">
+          <div class="podium-crown-badge">👑 最終頒獎台 👑</div>
+          <h2 id="podium-winner-headline" class="podium-headline">巨無霸冠軍誕生！</h2>
+        </div>
+        <div class="podium-bottom-bar">
+          <div id="podium-full-ranking" class="podium-ranking-strip"></div>
+          <div class="podium-actions">
+            <button id="btn-play-again" class="btn btn-host-start btn-lg" type="button">🔄 原班人馬再戰一局</button>
+            <button id="btn-podium-lobby" class="btn btn-white btn-lg" type="button">📝 返回準備室換題</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 4: PLAYER JOIN & AVATAR CUSTOMIZER (MOBILE)
+       ========================================================= -->
+  <section id="view-player-join" class="view view-player-join">
+    <div class="player-join-shell">
+      <header class="player-top-bar">
+        <button id="btn-player-back-home" class="btn btn-xs btn-white" type="button">← 首頁</button>
+        <span class="player-brand-mini">🏃 地板大作戰</span>
+      </header>
+
+      <div class="toy-card player-join-card">
+        <h2 class="player-join-title">打造你的專屬公仔</h2>
+
+        <form id="player-join-form" class="player-join-form">
+          <div class="join-inputs-row">
+            <label class="join-field pin-field">
+              <span>4 位房號</span>
+              <input id="input-player-pin" type="tel" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" class="toy-input pin-input" placeholder="7319" required />
+            </label>
+            <label class="join-field name-field">
+              <span>你的暱稱</span>
+              <input id="input-player-name" type="text" maxlength="10" class="toy-input" placeholder="例如：肥仔聰" required />
+            </label>
+          </div>
+
+          <!-- Paper Doll Live Preview -->
+          <div class="avatar-studio">
+            <div class="avatar-preview-stage">
+              <canvas id="player-avatar-preview" width="180" height="180"></canvas>
+              <button id="btn-random-avatar" class="btn btn-xs btn-gold random-avatar-btn" type="button">🎲 隨機造型</button>
+              <div id="avatar-code-pill" class="avatar-code-pill">代碼 0-1-0</div>
+            </div>
+
+            <div class="avatar-pickers">
+              <div class="picker-group">
+                <div class="picker-label">身體顏色</div>
+                <div id="picker-colors" class="color-swatches"></div>
+              </div>
+              <div class="picker-group">
+                <div class="picker-label">頭飾 / 髮型</div>
+                <div id="picker-hats" class="chip-grid"></div>
+              </div>
+              <div class="picker-group">
+                <div class="picker-label">搞怪表情</div>
+                <div id="picker-faces" class="chip-grid"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-join-room-submit" class="btn btn-teal btn-lg btn-block" type="submit">
+            🚀 加入房間開戰！
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       VIEW 5: PLAYER LIVE CONTROLLER (MOBILE GAMEPAD)
+       ========================================================= -->
+  <section id="view-player-controller" class="view view-player-controller">
+    <header class="ctrl-header">
+      <div class="ctrl-player-id">
+        <canvas id="ctrl-avatar-mini" width="52" height="52" class="ctrl-avatar-mini"></canvas>
+        <div>
+          <div class="ctrl-name-row">
+            <strong id="ctrl-player-name">玩家</strong>
+            <span id="ctrl-crown-badge" class="hidden">👑</span>
+          </div>
+          <div class="ctrl-meta-row">
+            房號 <span id="ctrl-room-pin">----</span> · <span id="ctrl-size-badge">體型 1.0x</span>
+          </div>
+        </div>
+      </div>
+      <div class="ctrl-score-box">
+        <div class="ctrl-score-label">目前積分</div>
+        <div id="ctrl-score-val" class="ctrl-score-val">0</div>
+      </div>
+    </header>
+
+    <div id="ctrl-status-banner" class="ctrl-status-banner state-waiting">
+      <div id="ctrl-status-title" class="ctrl-status-title">⏳ 等待主持人開始遊戲...</div>
+      <div id="ctrl-status-sub" class="ctrl-status-sub">望住大螢幕睇下你隻公仔喺邊！</div>
+    </div>
+
+    <!-- Huge 2x2 Tactile ABCD Controller -->
+    <div id="ctrl-pad-grid" class="ctrl-pad-grid pad-locked">
+      <button class="ctrl-btn opt-a" data-zone="A" type="button">
+        <span class="ctrl-btn-letter">A</span>
+        <span class="ctrl-btn-hint">藍色地板</span>
+      </button>
+      <button class="ctrl-btn opt-b" data-zone="B" type="button">
+        <span class="ctrl-btn-letter">B</span>
+        <span class="ctrl-btn-hint">綠色地板</span>
+      </button>
+      <button class="ctrl-btn opt-c" data-zone="C" type="button">
+        <span class="ctrl-btn-letter">C</span>
+        <span class="ctrl-btn-hint">黃色地板</span>
+      </button>
+      <button class="ctrl-btn opt-d" data-zone="D" type="button">
+        <span class="ctrl-btn-letter">D</span>
+        <span class="ctrl-btn-hint">紅色地板</span>
+      </button>
+    </div>
+
+    <footer class="ctrl-footer">
+      <span id="ctrl-selected-text">尚未選擇地板</span>
+      <button id="btn-player-leave" class="btn btn-xs btn-white" type="button">離開房間</button>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       MODAL: FIREBASE CONFIGURATION
+       ========================================================= -->
+  <div id="modal-firebase" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-fb-title">
+    <div class="toy-card modal-card">
+      <div class="card-head-row">
+        <h3 id="modal-fb-title">⚙️ Firebase Realtime Database 設定</h3>
+        <button id="btn-close-firebase" class="btn-icon-close" type="button">✕</button>
+      </div>
+      <p class="modal-desc">
+        貼上你的 <code>firebaseConfig</code>（支援直接貼整段 JS 或 JSON）即可啟用跨裝置即時多人連線！
+        未設定時可直接使用「單機 AI 模擬模式」（同瀏覽器多開分頁亦可同步測試）。
+      </p>
+      <textarea id="firebase-config-input" class="toy-textarea code-textarea" rows="8" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "your-app.firebaseapp.com",
+  "databaseURL": "https://your-app-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "your-app",
+  "appId": "1:123456:web:abcdef"
+}'></textarea>
+      <div class="modal-footer-row">
+        <button id="btn-clear-firebase" class="btn btn-sm btn-danger-outline" type="button">切回單機模式</button>
+        <button id="btn-save-firebase" class="btn btn-sm btn-teal" type="button">💾 儲存並連線</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: STAGE QR QUICK POPUP
+       ========================================================= -->
+  <div id="modal-stage-qr" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="toy-card modal-card modal-qr-card">
+      <div class="card-head-row">
+        <h3>📱 中途加入房間</h3>
+        <button id="btn-close-stage-qr" class="btn-icon-close" type="button">✕</button>
+      </div>
+      <div class="modal-qr-body">
+        <div id="modal-qr-pin" class="room-pin-digits">----</div>
+        <canvas id="modal-qr-canvas" width="220" height="220"></canvas>
+        <p id="modal-qr-url" class="room-url-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK (Gracefully ignored if offline / unconfigured) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <!-- App Modules -->
+  <script src="js/config.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/ui-host.js"></script>
+  <script src="js/ui-player.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
