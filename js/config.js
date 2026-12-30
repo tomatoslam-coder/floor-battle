@@ -23,9 +23,6 @@ const DEFAULT_FIREBASE_CONFIG = {
     appId: "1:28034019177:web:cdf93be37cfb60f6a8d7f8"
   };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-  };
   // =========================================================================
 
   const ZONES = ['A', 'B', 'C', 'D'];
