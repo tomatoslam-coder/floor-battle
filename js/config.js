@@ -13,7 +13,7 @@
   // =========================================================================
   // 👇 Firebase Realtime Database 設定貼上區（留空則預設啟用「單機 AI 模擬模式」）
   // =========================================================================
-const DEFAULT_FIREBASE_CONFIG = {
+  const DEFAULT_FIREBASE_CONFIG = {
     apiKey: "AIzaSyC-eYS4mbTBPqRBXFW6C-wJAlIBHhqWgGo",
     authDomain: "floor-battle.firebaseapp.com",
     databaseURL: "https://floor-battle-default-rtdb.asia-southeast1.firebasedatabase.app",
@@ -22,7 +22,6 @@ const DEFAULT_FIREBASE_CONFIG = {
     messagingSenderId: "28034019177",
     appId: "1:28034019177:web:cdf93be37cfb60f6a8d7f8"
   };
-
   // =========================================================================
 
   const ZONES = ['A', 'B', 'C', 'D'];

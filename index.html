@@ -60,7 +60,7 @@
         <button id="btn-choose-player" class="role-card role-player" type="button">
           <span class="role-icon" aria-hidden="true">📱</span>
           <span class="role-heading">我要做參加者（入房玩）</span>
-          <span class="role-desc">輸入 4 位房號或掃碼即入房、自訂 432 種紙娃娃公仔、手機狂衝 ABCD</span>
+          <span class="role-desc">輸入 4 位房號或掃碼即入房、16 隻方塊動物 × 頭飾任配、手機狂衝 ABCD</span>
           <span class="role-cta">輸入房號加入 →</span>
         </button>
       </div>
@@ -127,6 +127,13 @@
                 <option value="4">4 秒</option>
                 <option value="5" selected>5 秒（標準）</option>
                 <option value="7">7 秒</option>
+              </select>
+            </label>
+            <label class="setting-pill">
+              <span>⏸️ 跳題模式</span>
+              <select id="setting-next-mode">
+                <option value="manual" selected>培訓手動（講解後再跳）</option>
+                <option value="auto">派對自動（3秒跳題）</option>
               </select>
             </label>
           </div>
@@ -303,6 +310,8 @@
       <div id="stage-result-banner" class="stage-result-banner hidden">
         <div id="stage-result-title" class="result-title">✅ 正確答案：A</div>
         <div id="stage-result-sub" class="result-sub">12 人過關！冷門加分 +40</div>
+        <div id="stage-result-explain" class="result-explain hidden"></div>
+        <button id="btn-result-next" class="btn btn-sm btn-gold result-next-btn hidden" type="button">下一題（空白鍵） →</button>
       </div>
 
       <!-- Optional Solo Demo Floating Mini Phone Pad -->
@@ -372,7 +381,7 @@
 
             <div class="avatar-pickers">
               <div class="picker-group">
-                <div class="picker-label">身體顏色</div>
+                <div class="picker-label">選擇方塊動物（16 款）</div>
                 <div id="picker-colors" class="color-swatches"></div>
               </div>
               <div class="picker-group">
@@ -380,7 +389,7 @@
                 <div id="picker-hats" class="chip-grid"></div>
               </div>
               <div class="picker-group">
-                <div class="picker-label">搞怪表情</div>
+                <div class="picker-label">底座光環</div>
                 <div id="picker-faces" class="chip-grid"></div>
               </div>
             </div>
@@ -422,23 +431,29 @@
       <div id="ctrl-status-sub" class="ctrl-status-sub">望住大螢幕睇下你隻公仔喺邊！</div>
     </div>
 
+    <!-- Mobile Question & Explanation Display -->
+    <div id="ctrl-question-card" class="ctrl-question-card hidden">
+      <div id="ctrl-question-text" class="ctrl-question-text"></div>
+      <div id="ctrl-explain-box" class="ctrl-explain-box hidden"></div>
+    </div>
+
     <!-- Huge 2x2 Tactile ABCD Controller -->
     <div id="ctrl-pad-grid" class="ctrl-pad-grid pad-locked">
       <button class="ctrl-btn opt-a" data-zone="A" type="button">
         <span class="ctrl-btn-letter">A</span>
-        <span class="ctrl-btn-hint">藍色地板</span>
+        <span id="ctrl-opt-text-a" class="ctrl-btn-hint">藍色地板</span>
       </button>
       <button class="ctrl-btn opt-b" data-zone="B" type="button">
         <span class="ctrl-btn-letter">B</span>
-        <span class="ctrl-btn-hint">綠色地板</span>
+        <span id="ctrl-opt-text-b" class="ctrl-btn-hint">綠色地板</span>
       </button>
       <button class="ctrl-btn opt-c" data-zone="C" type="button">
         <span class="ctrl-btn-letter">C</span>
-        <span class="ctrl-btn-hint">黃色地板</span>
+        <span id="ctrl-opt-text-c" class="ctrl-btn-hint">黃色地板</span>
       </button>
       <button class="ctrl-btn opt-d" data-zone="D" type="button">
         <span class="ctrl-btn-letter">D</span>
-        <span class="ctrl-btn-hint">紅色地板</span>
+        <span id="ctrl-opt-text-d" class="ctrl-btn-hint">紅色地板</span>
       </button>
     </div>
 

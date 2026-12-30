@@ -29,7 +29,9 @@
       // Controller
       'ctrl-avatar-mini', 'ctrl-player-name', 'ctrl-crown-badge', 'ctrl-room-pin',
       'ctrl-size-badge', 'ctrl-score-val', 'ctrl-status-banner', 'ctrl-status-title',
-      'ctrl-status-sub', 'ctrl-pad-grid', 'ctrl-selected-text', 'btn-player-leave'
+      'ctrl-status-sub', 'ctrl-question-card', 'ctrl-question-text', 'ctrl-explain-box',
+      'ctrl-opt-text-a', 'ctrl-opt-text-b', 'ctrl-opt-text-c', 'ctrl-opt-text-d',
+      'ctrl-pad-grid', 'ctrl-selected-text', 'btn-player-leave'
     ];
     ids.forEach((id) => {
       els[id] = document.getElementById(id);
@@ -148,15 +150,23 @@
   }
 
   function buildPickers() {
-    // Colors
+    // Cube Pets (16 adorable animals)
     els['picker-colors'].innerHTML = '';
     Avatar.COLORS.forEach((c) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'swatch-btn';
-      btn.style.background = c.body;
+      btn.className = 'swatch-btn pet-swatch-btn';
       btn.title = c.name;
       btn.dataset.id = String(c.id);
+      const img = document.createElement('img');
+      img.src = c.src;
+      img.alt = c.name;
+      img.className = 'pet-swatch-img';
+      const lbl = document.createElement('span');
+      lbl.className = 'pet-swatch-name';
+      lbl.textContent = c.name;
+      btn.appendChild(img);
+      btn.appendChild(lbl);
       btn.addEventListener('click', () => {
         AudioSFX.playClick();
         selectedColor = c.id;
@@ -273,6 +283,41 @@
     const banner = els['ctrl-status-banner'];
     const pad = els['ctrl-pad-grid'];
     banner.className = 'ctrl-status-banner';
+
+    // Sync Question & A/B/C/D Option Texts onto Mobile Screen
+    const showQuestion = Boolean(st.question && st.phase !== 'lobby' && st.phase !== 'podium');
+    if (els['ctrl-question-card']) {
+      els['ctrl-question-card'].classList.toggle('hidden', !showQuestion);
+    }
+    if (showQuestion && st.question) {
+      els['ctrl-question-text'].textContent = 'Q' + (st.qIndex + 1) + '. ' + st.question.q;
+      els['ctrl-opt-text-a'].textContent = st.question.A || '藍色地板';
+      els['ctrl-opt-text-b'].textContent = st.question.B || '綠色地板';
+      els['ctrl-opt-text-c'].textContent = st.question.C || '黃色地板';
+      els['ctrl-opt-text-d'].textContent = st.question.D || '紅色地板';
+    } else {
+      els['ctrl-opt-text-a'].textContent = '藍色地板';
+      els['ctrl-opt-text-b'].textContent = '綠色地板';
+      els['ctrl-opt-text-c'].textContent = '黃色地板';
+      els['ctrl-opt-text-d'].textContent = '紅色地板';
+    }
+
+    // Highlight correct/wrong button on collapse + show explanation
+    document.querySelectorAll('.ctrl-btn').forEach((b) => {
+      b.classList.remove('is-correct-reveal', 'is-wrong-reveal');
+      if (st.phase === 'collapse' && st.correctAnswer) {
+        if (b.dataset.zone === st.correctAnswer) b.classList.add('is-correct-reveal');
+        else b.classList.add('is-wrong-reveal');
+      }
+    });
+    if (els['ctrl-explain-box']) {
+      if (st.phase === 'collapse' && st.explain) {
+        els['ctrl-explain-box'].textContent = '💡 ' + st.explain;
+        els['ctrl-explain-box'].classList.remove('hidden');
+      } else {
+        els['ctrl-explain-box'].classList.add('hidden');
+      }
+    }
 
     if (st.phase === 'lobby') {
       pad.classList.add('pad-locked');

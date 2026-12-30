@@ -1960,3 +1960,114 @@ textarea {
     align-items: flex-start;
   }
 }
+
+/* Training Explanation Callout inside Result Banner */
+.stage-result-banner {
+  pointer-events: auto;
+  max-width: min(680px, 90vw);
+}
+.result-explain {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: #fffbeb;
+  border: 2px solid #f59e0b;
+  border-radius: 12px;
+  color: #182235;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+}
+.result-next-btn {
+  margin-top: 12px;
+}
+
+/* Kenney Cube Pets 4x4 Mobile Picker Grid */
+#picker-colors.color-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.pet-swatch-btn {
+  width: 100% !important;
+  height: auto !important;
+  padding: 6px 4px !important;
+  border-radius: 14px !important;
+  background: #f5f8ff !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.pet-swatch-btn.active {
+  background: #fff3bf !important;
+  border-color: #182235 !important;
+  box-shadow: 0 0 0 3px #ffd43b, 0 3px 0 #182235 !important;
+  transform: translateY(-2px);
+}
+.pet-swatch-img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.pet-swatch-name {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #182235;
+  line-height: 1.1;
+}
+
+/* Mobile Controller: Live Question, Option Texts & Explanation */
+.ctrl-question-card {
+  background: #ffffff;
+  border: 3px solid var(--border-ink);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--border-ink);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.ctrl-question-text {
+  font-size: 1.02rem;
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.ctrl-explain-box {
+  margin-top: 8px;
+  padding: 8px 10px;
+  background: #fffbeb;
+  border: 2px solid #f59e0b;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.ctrl-btn {
+  padding: 12px 10px !important;
+  gap: 4px !important;
+}
+.ctrl-btn-letter {
+  font-size: 1.9rem !important;
+  line-height: 1 !important;
+}
+.ctrl-btn-hint {
+  font-size: 0.9rem !important;
+  font-weight: 800 !important;
+  line-height: 1.28 !important;
+  white-space: normal !important;
+  word-break: break-word;
+  text-align: center;
+  opacity: 0.98 !important;
+}
+.ctrl-btn.is-correct-reveal {
+  box-shadow: 0 0 0 4px #ffd43b, 0 5px 0 var(--border-ink) !important;
+  transform: scale(1.02);
+  opacity: 1 !important;
+}
+.ctrl-btn.is-wrong-reveal {
+  opacity: 0.35 !important;
+  filter: grayscale(0.45);
+}

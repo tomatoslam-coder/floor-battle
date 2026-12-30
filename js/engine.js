@@ -40,6 +40,7 @@
     let qIndex = 0;
     let readSec = 5;
     let runSec = 5;
+    let manualNext = true;
 
     // Phases: 'idle' | 'reading' | 'running' | 'warning' | 'collapse' | 'podium'
     let phase = 'idle';
@@ -381,6 +382,7 @@
       qIndex = 0;
       readSec = (options && options.readSec) || 5;
       runSec = (options && options.runSec) || 5;
+      manualNext = options && typeof options.manualNext === 'boolean' ? options.manualNext : true;
       particles = [];
       floatTexts = [];
       impactRings = [];
@@ -555,7 +557,8 @@
         winnerCount: winners.length,
         loserCount: losers.length,
         totalGain,
-        underdogBonus
+        underdogBonus,
+        explain: currentQuestion.explain || ''
       };
 
       emitState();
@@ -1006,7 +1009,7 @@
           beginWarningPhase();
         } else if (phase === 'warning' && phaseElapsed >= phaseDuration) {
           beginCollapsePhase();
-        } else if (phase === 'collapse' && phaseElapsed >= phaseDuration) {
+        } else if (phase === 'collapse' && !manualNext && phaseElapsed >= phaseDuration) {
           nextRound();
         }
 
@@ -1112,8 +1115,39 @@
       ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
       ctx.fillRect(0, 0, rect.w, rect.h * 0.26);
 
+      // Subtle Cube-Block grid & toy studs to match Kenney Cube Pets
+      ctx.strokeStyle = label === 'C' ? 'rgba(24, 34, 53, 0.08)' : 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 1.5;
+      const cell = Math.max(28, Math.round(rect.w / 7));
+      for (let gx = cell; gx < rect.w; gx += cell) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, rect.h);
+        ctx.stroke();
+      }
+      for (let gy = cell; gy < rect.h; gy += cell) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(rect.w, gy);
+        ctx.stroke();
+      }
+
+      // Soft toy studs along inner corners
+      ctx.fillStyle = label === 'C' ? 'rgba(24, 34, 53, 0.07)' : 'rgba(255, 255, 255, 0.16)';
+      const studPts = [
+        [24, rect.h - 24],
+        [rect.w - 24, 24],
+        [rect.w - 24, rect.h - 24],
+        [24, 24]
+      ];
+      for (const [sx, sy] of studPts) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       // Subtle inner decorative frame
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.roundRect(10, 10, rect.w - 20, rect.h - 20, 14);

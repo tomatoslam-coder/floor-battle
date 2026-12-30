@@ -26,7 +26,7 @@
     const ids = [
       'host-room-pin', 'host-join-url', 'host-qr-canvas', 'host-mode-badge',
       'btn-copy-join-url', 'btn-host-back-home', 'btn-lobby-mute', 'btn-start-game',
-      'setting-read-sec', 'setting-run-sec',
+      'setting-read-sec', 'setting-run-sec', 'setting-next-mode',
       'lobby-player-count', 'lobby-player-list',
       'btn-add-ai-5', 'btn-add-ai-20', 'btn-clear-ai', 'btn-open-player-tab',
       'question-count-badge', 'btn-clear-questions',
@@ -40,7 +40,7 @@
       'stage-question-text', 'stage-timer-orb', 'stage-timer-value',
       'stage-options-strip', 'stage-opt-text-a', 'stage-opt-text-b', 'stage-opt-text-c', 'stage-opt-text-d',
       'stage-opt-count-a', 'stage-opt-count-b', 'stage-opt-count-c', 'stage-opt-count-d',
-      'stage-lb-list', 'stage-result-banner', 'stage-result-title', 'stage-result-sub',
+      'stage-lb-list', 'stage-result-banner', 'stage-result-title', 'stage-result-sub', 'stage-result-explain', 'btn-result-next',
       'btn-stage-exit', 'btn-stage-qr-toggle', 'btn-stage-mute', 'btn-stage-next',
       'btn-toggle-mini-pad', 'host-mini-pad', 'btn-close-mini-pad', 'mini-pad-status',
       'stage-podium-overlay', 'podium-winner-headline', 'podium-full-ranking',
@@ -517,10 +517,11 @@
 
     const readSec = parseInt(els['setting-read-sec'].value, 10) || 5;
     const runSec = parseInt(els['setting-run-sec'].value, 10) || 5;
+    const manualNext = !els['setting-next-mode'] || els['setting-next-mode'].value !== 'auto';
 
     engine.resize();
     engine.startLoop();
-    engine.startGame(deck, { readSec, runSec });
+    engine.startGame(deck, { readSec, runSec, manualNext });
   }
 
   function ensureLocalDemoPlayer() {
@@ -550,9 +551,22 @@
       syncMuteButtons();
     });
 
-    els['btn-stage-next'].addEventListener('click', () => {
+    const goNextRound = () => {
       AudioSFX.playClick();
       engine.nextRound();
+    };
+    els['btn-stage-next'].addEventListener('click', goNextRound);
+    if (els['btn-result-next']) {
+      els['btn-result-next'].addEventListener('click', goNextRound);
+    }
+    global.addEventListener('keydown', (e) => {
+      if (!document.getElementById('view-host-stage').classList.contains('active')) return;
+      if (e.code === 'Space' || e.code === 'Enter') {
+        if (!els['btn-stage-next'].classList.contains('hidden')) {
+          e.preventDefault();
+          goNextRound();
+        }
+      }
     });
 
     els['btn-stage-qr-toggle'].addEventListener('click', () => {
@@ -638,7 +652,9 @@
       qIndex: st.qIndex,
       qTotal: st.qTotal,
       timer: st.timer,
+      question: st.question || null,
       correctAnswer: st.correctAnswer,
+      explain: st.phase === 'collapse' && st.roundSummary ? (st.roundSummary.explain || '') : '',
       scores: st.scores,
       leaders: st.leaders
     });
@@ -721,6 +737,19 @@
           '）｜' +
           s.loserCount +
           ' 人跌落街！';
+        if (els['stage-result-explain']) {
+          if (s.explain) {
+            els['stage-result-explain'].textContent = '💡 ' + s.explain;
+            els['stage-result-explain'].classList.remove('hidden');
+          } else {
+            els['stage-result-explain'].classList.add('hidden');
+          }
+        }
+        if (els['btn-result-next']) {
+          const isLast = st.qIndex + 1 >= st.qTotal;
+          els['btn-result-next'].textContent = isLast ? '🏆 查看最終頒獎台（空白鍵） →' : '下一題（空白鍵） →';
+          els['btn-result-next'].classList.remove('hidden');
+        }
         els['stage-result-banner'].classList.remove('hidden');
       }
     } else if (st.phase === 'podium') {
